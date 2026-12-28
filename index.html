@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>자율주행 사고 책임 시뮬레이션</title>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<nav>
+  <b>AV 책임 탐구</b>
+  <button data-go="home">시작</button>
+  <button data-go="drive">1. 운전 체험</button>
+  <button data-go="cases">2. 책임 판단</button>
+  <button data-go="report">3. 종합 분석</button>
+</nav>
+
+<section id="home" class="screen">
+  <p class="eyebrow">탐구 질문</p>
+  <h1>시스템 오류와 운전자 대응의 한계는<br>사고 책임 판단에 어떤 의미를 가질까?</h1>
+  <ol class="steps">
+    <li><b>PART 1</b> 운전석에서 돌발 상황에 대응하기</li>
+    <li><b>PART 2</b> 실제 사고의 책임을 직접 판단하기</li>
+    <li><b>PART 3</b> 두 결과를 따로 분석한 뒤 연결하기</li>
+  </ol>
+  <p class="muted">이름 등 개인정보는 받지 않으며, 기록은 이 기기의 브라우저에만 저장됩니다. 실제 사망 사고를 다루며, 게임 속 충돌 장면이 포함됩니다.</p>
+  <button class="primary" data-go="drive">체험 시작</button>
+</section>
+
+<section id="drive" class="screen">
+  <div id="stage">
+    <canvas id="view"></canvas>
+    <div id="hud"><span id="badge"></span><button id="quit">중단</button></div>
+    <div id="alert">⚠ 전방 주의 — 제어권을 확인하세요</div>
+    <div id="flash"></div>
+    <div id="touch">
+      <button id="bLeft" aria-label="왼쪽">◀</button>
+      <button id="bRight" aria-label="오른쪽">▶</button>
+      <button id="bTake">제어권<br>전환</button>
+      <button id="bBrake">브레이크</button>
+    </div>
+    <div id="panel"></div>
+  </div>
+</section>
+
+<section id="cases" class="screen"><div id="caseRoot"></div></section>
+<section id="report" class="screen"><div id="reportRoot"></div></section>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

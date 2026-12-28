@@ -1,0 +1,25 @@
+export const SPEED = 20;          // m/s = 72 km/h
+export const FULL_BRAKE = 8;      // m/s²
+
+// detect: 위험 등장 후 시스템이 경고하는 시점(s), null = 감지 못함
+// autoDecel: 시스템 자동 제동(m/s²), delay: 경고 후 제동까지(s), pedal: 수동 브레이크 효율
+export const SYSTEMS = {
+  normal:  { name: '정상 시스템', detect: 0.2, delay: 0.3, autoDecel: 7,   pedal: 1,   why: '위험을 바로 감지해 경고하고 자동 제동했습니다.' },
+  sensor:  { name: '센서 오류',   detect: 2.0, delay: 0.3, autoDecel: 7,   pedal: 1,   why: '센서가 위험을 약 2초 늦게 감지해 경고와 제동이 늦었습니다.' },
+  ai:      { name: 'AI 판단 오류', detect: null, delay: 0,  autoDecel: 0,   pedal: 1,   why: 'AI가 물체를 위험으로 분류하지 못해 경고도 제동도 없었습니다.' },
+  control: { name: '차량 제어 오류', detect: 0.2, delay: 0.3, autoDecel: 1.8, pedal: 0.7, why: '경고는 했지만 제동 명령이 약하게 전달됐습니다. 브레이크 페달도 70%만 작동했습니다.' }
+};
+
+export const HAZARDS = { truck: '끼어들어 멈춘 트럭', person: '갑자기 나온 보행자', cargo: '떨어진 적재물' };
+
+const PLAN = [
+  ['normal', 3.0], ['sensor', 3.0], ['ai', 3.0], ['control', 3.0], // 시스템 비교 (가용시간 동일)
+  ['ai', 1.8], ['ai', 5.0]                                          // 가용시간 비교 (오류 동일)
+];
+
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+export function makeTrials() {
+  const hz = shuffle(['truck', 'person', 'cargo', 'truck', 'person', 'cargo']);
+  return shuffle([...PLAN]).map(([sys, ttc], i) => ({ sys, ttc, hazard: hz[i], wait: 4 + Math.random() * 6 }));
+}
