@@ -8,7 +8,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:#04101f
 button:disabled{opacity:.4;cursor:default}
 nav button.on{border-color:var(--accent);color:var(--accent)}
 .screen{display:none}.screen.on{display:block}
-#home,#caseRoot,#reportRoot{max-width:860px;margin:0 auto;padding:28px 16px 60px}
+#home,#reportRoot{max-width:860px;margin:0 auto;padding:28px 16px 60px}
 h1{font-size:clamp(1.4rem,4vw,2.1rem);line-height:1.35}
 h2{margin:.2em 0 .6em}h3{margin:1.2em 0 .4em}
 .eyebrow{color:var(--accent);font-weight:700;margin:0}

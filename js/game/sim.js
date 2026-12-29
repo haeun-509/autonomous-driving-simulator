@@ -135,7 +135,7 @@ function run(trial, practice, go) {
         <p><span class="tag">${SYSTEMS[trial.sys].name}</span><span class="tag">${HAZARDS[trial.hazard]}</span><span class="tag">가용시간 ${trial.ttc}초</span>${distract ? `<span class="tag">${LEVELS[trial.level].name}</span><span class="tag">${Math.round(trial.speed * 3.6)} km/h</span>` : ''}</p>
         <p>${SYSTEMS[trial.sys].why}</p>
         <p>${distract ? '알림 후 ' : ''}반응 시간: <b>${s.reaction === null ? '조작 없음' : s.reaction.toFixed(2) + '초 (' + s.firstAction + ')'}</b><br>운전자가 아무것도 안 했다면: <b>${autoCrash ? '충돌' : '회피'}</b></p>`,
-        [next ? ['다음 주행', () => { const t = trials[++index]; t.level === 0 ? panel('<h2>2부: 부주의 단계</h2><p>자율주행을 믿고 점점 휴대폰을 보게 됩니다. 속도는 79→108 km/h로 빨라지고 대응 시간은 짧아집니다. <b>오류 알림이 뜨기 전에는 조작할 수 없고</b>, 알림 후 휴대폰을 내려놓아야 조작됩니다.</p>', [['시작', () => run(t, false, go)]]) : run(t, false, go); }] : ['결과 분석 보기', () => go('report')], ...(next ? [] : [['PART 2로 이동', () => go('cases')]])]);
+        [next ? ['다음 주행', () => { const t = trials[++index]; t.level === 0 ? panel('<h2>2부: 부주의 단계</h2><p>자율주행을 믿고 점점 휴대폰을 보게 됩니다. 속도는 79→108 km/h로 빨라지고 대응 시간은 짧아집니다. <b>오류 알림이 뜨기 전에는 조작할 수 없고</b>, 알림 후 휴대폰을 내려놓아야 조작됩니다.</p>', [['시작', () => run(t, false, go)]]) : run(t, false, go); }] : ['결과 분석 보기', () => go('report')]]);
     }, 700);
   }
   drawDash(72, false, false); placeObstacle(null); render(0, 0, 0, 0);   // 첫 화면 준비
