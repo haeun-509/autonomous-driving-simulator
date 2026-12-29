@@ -1,12 +1,26 @@
 // 게임 진행: 안내 → 연습 → 6회 본 주행 → 결과
-import { SPEED, SYSTEMS, HAZARDS, makeTrials } from './scenarios.js';
+import { SPEED, SYSTEMS, HAZARDS, LEVELS, makeTrials } from './scenarios.js';
 import { newState, step, autoOnly } from './judge.js';
-import { input, setActive } from './controls.js';
+import { input, setActive, clearInput } from './controls.js';
 import { initScene, placeObstacle, drawDash, render } from './road.js';
 import { setTrials, getData } from '../storage.js';
 
 const $ = id => document.getElementById(id);
 const touch = matchMedia('(pointer: coarse)').matches;
+const CHATS = ['수행평가 언제까지야?', '내일 준비물 뭐였지', 'ㅋㅋㅋㅋ 이거 봤어?', '발표 순서 정하자', '점심 뭐 나온대?', '나 자료 거의 다 만듦', '헐 진짜?', '사진 보냈어 확인해 줘'];
+let chatTimer = 0;
+function showPhone(level) {
+  hidePhone();
+  if (!level) return;
+  const feed = $('feed');
+  let n = 0;
+  const add = () => { feed.insertAdjacentHTML('beforeend', `<li>${CHATS[n++ % CHATS.length]}</li>`); if (feed.children.length > 12) feed.firstChild.remove(); };
+  for (let i = 0; i < 4; i++) add();
+  chatTimer = setInterval(add, 900);
+  $('phone').className = 'l' + level;
+}
+function hidePhone() { clearInterval(chatTimer); $('phone').className = ''; $('feed').innerHTML = ''; }
+
 let raf = 0, trials = [], results = [], index = 0, audio;
 
 function beep() {
@@ -28,7 +42,8 @@ function panel(html, buttons) {
 export function stopGame() {
   cancelAnimationFrame(raf);
   setActive(false);
-  $('stage').classList.remove('running');
+  $('stage').classList.remove('running', 'locked');
+  hidePhone();
   $('alert').style.display = 'none';
   $('flash').classList.remove('on');
 }
@@ -48,7 +63,7 @@ export function initGame(go) {
   panel(`<h2>운전자 대응 체험</h2>
     <p>자율주행 중인 차의 운전석입니다. 예고 없이 위험 상황이 생깁니다.</p>
     <p>${how}<br><span class="muted">브레이크를 밟으면 자동으로 수동 전환됩니다. 휴대폰은 가로 화면을 권장합니다.</span></p>
-    <p class="muted">연습 1회 + 본 주행 6회. 일부 주행에는 시스템 오류가 숨어 있습니다. 효과음이 납니다.</p>`,
+    <p class="muted">연습 1회 + 본 주행 10회(시스템 비교 6회, 부주의 단계 4회). 일부 주행에는 시스템 오류가 숨어 있습니다. 효과음이 납니다.</p>`,
     [['연습 주행', () => { try { audio ??= new AudioContext(); audio.resume(); } catch (e) {} run({ sys: 'normal', ttc: 4, hazard: 'cargo', wait: 3 }, true, go); }]]);
 }
 
@@ -60,6 +75,12 @@ function run(trial, practice, go) {
   $('badge').textContent = practice ? '연습: 장애물이 나오면 브레이크 또는 전환 후 조향' : `본 주행 ${index + 1} / ${trials.length}`;
   setActive(true);
   const s = newState(trial);
+  const distract = trial.level !== undefined, idle = {};
+  const unlockAt = distract ? SYSTEMS.distract.detect + LEVELS[trial.level].recover : 0;
+  let locked = distract;
+  if (distract) { $('badge').textContent = `${LEVELS[trial.level].name} (${index + 1} / ${trials.length})`; showPhone(trial.level); }
+  $('stage').classList.toggle('locked', locked);
+  $('alert').textContent = distract ? '⚠ 시스템 오류! 휴대폰 내려놓는 중…' : '⚠ 전방 주의 — 제어권을 확인하세요';
   let last = null, waited = 0, dist = 0, shown = false, warnedBefore = false;
 
   function frame(now) {
@@ -69,15 +90,18 @@ function run(trial, practice, go) {
     let steer = 0;
     if (!shown) {
       waited += dt; dist += SPEED * dt;
-      if (input.brake || input.take || input.left || input.right) return early();
+      if (!distract && (input.brake || input.take || input.left || input.right)) return early();
       if (waited >= trial.wait) shown = true;
     } else {
       const x0 = s.x;
-      for (let left = dt; left > 0 && !s.done; left -= 1 / 60) step(s, trial, input, Math.min(left, 1 / 60));   // 느린 기기에서도 판정 동일
+      for (let left = dt; left > 0 && !s.done; left -= 1 / 60) {
+        if (locked && s.t >= unlockAt) { locked = false; hidePhone(); $('stage').classList.remove('locked'); $('alert').textContent = '⚠ 지금 직접 운전하세요!'; }
+        step(s, trial, locked ? idle : input, Math.min(left, 1 / 60));
+      }   // 느린 기기에서도 판정 동일
       steer = Math.sign(s.x - x0);
       dist += s.v * dt;
       placeObstacle(trial.hazard, s.gap, s.t / 0.5);
-      if (s.warned && !warnedBefore) { warnedBefore = true; beep(); }
+      if (s.warned && !warnedBefore) { warnedBefore = true; beep(); if (distract) clearInput(); }   // 알림 전 입력은 무효
     }
     $('alert').style.display = s.warned ? 'block' : 'none';
     drawDash(s.v * 3.6, s.manual, s.warned);
@@ -86,7 +110,7 @@ function run(trial, practice, go) {
     raf = requestAnimationFrame(frame);
   }
 
-  function halt() { setActive(false); $('stage').classList.remove('running'); $('alert').style.display = 'none'; }
+  function halt() { setActive(false); hidePhone(); $('stage').classList.remove('running', 'locked'); $('alert').style.display = 'none'; }
   function early() { halt(); panel('<h2>조기 조작</h2><p>위험이 나타나기 전에 조작했습니다. 같은 주행을 다시 합니다.</p>', [['다시', () => run({ ...trial, wait: 4 + Math.random() * 6 }, practice, go)]]); }
   function interrupted() { halt(); panel('<h2>주행이 중단됐습니다</h2><p>화면 전환이나 끊김이 감지됐습니다.</p>', [['다시', () => run(trial, practice, go)]]); }
 
@@ -100,17 +124,18 @@ function run(trial, practice, go) {
       return;
     }
     const autoCrash = autoOnly(trial);
-    results.push({ condition: SYSTEMS[trial.sys].name, sys: trial.sys, hazard: HAZARDS[trial.hazard], ttc: trial.ttc, device: touch ? '터치' : '키보드', reaction: s.reaction === null ? null : +s.reaction.toFixed(2), firstAction: s.firstAction, crashed: s.crashed, impact: s.impact, autoCrash });
+    if (distract && s.reaction !== null) s.reaction = Math.max(0, s.reaction - SYSTEMS.distract.detect);
+    results.push({ condition: SYSTEMS[trial.sys].name, sys: trial.sys, hazard: HAZARDS[trial.hazard], ttc: trial.ttc, level: trial.level, device: touch ? '터치' : '키보드', reaction: s.reaction === null ? null : +s.reaction.toFixed(2), firstAction: s.firstAction, crashed: s.crashed, impact: s.impact, autoCrash });
     const current = results.length, owner = getData().id;
     setTimeout(() => {
       if (!$('drive').classList.contains('on') || current !== results.length || owner !== getData().id) return;
       const next = index + 1 < trials.length;
       if (!next) setTrials(results);
       panel(`<h2 class="${s.crashed ? 'bad' : 'good'}">${s.crashed ? `충돌 (${s.impact} km/h)` : '회피 성공'}</h2>
-        <p><span class="tag">${SYSTEMS[trial.sys].name}</span><span class="tag">${HAZARDS[trial.hazard]}</span><span class="tag">가용시간 ${trial.ttc}초</span></p>
+        <p><span class="tag">${SYSTEMS[trial.sys].name}</span><span class="tag">${HAZARDS[trial.hazard]}</span><span class="tag">가용시간 ${trial.ttc}초</span>${distract ? `<span class="tag">${LEVELS[trial.level].name}</span>` : ''}</p>
         <p>${SYSTEMS[trial.sys].why}</p>
-        <p>반응 시간: <b>${s.reaction === null ? '조작 없음' : s.reaction.toFixed(2) + '초 (' + s.firstAction + ')'}</b><br>운전자가 아무것도 안 했다면: <b>${autoCrash ? '충돌' : '회피'}</b></p>`,
-        [next ? ['다음 주행', () => run(trials[++index], false, go)] : ['결과 분석 보기', () => go('report')], ...(next ? [] : [['PART 2로 이동', () => go('cases')]])]);
+        <p>${distract ? '알림 후 ' : ''}반응 시간: <b>${s.reaction === null ? '조작 없음' : s.reaction.toFixed(2) + '초 (' + s.firstAction + ')'}</b><br>운전자가 아무것도 안 했다면: <b>${autoCrash ? '충돌' : '회피'}</b></p>`,
+        [next ? ['다음 주행', () => { const t = trials[++index]; t.level === 0 ? panel('<h2>2부: 부주의 단계</h2><p>자율주행을 믿고 점점 휴대폰을 보게 됩니다. <b>오류 알림이 뜨기 전에는 조작할 수 없고</b>, 알림 후 휴대폰을 내려놓아야 조작됩니다.</p>', [['시작', () => run(t, false, go)]]) : run(t, false, go); }] : ['결과 분석 보기', () => go('report')], ...(next ? [] : [['PART 2로 이동', () => go('cases')]])]);
     }, 700);
   }
   drawDash(72, false, false); placeObstacle(null); render(0, 0, 0, 0);   // 첫 화면 준비

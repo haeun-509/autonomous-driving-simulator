@@ -44,3 +44,15 @@ a{color:var(--accent)}
 #bTake{margin-left:auto}
 #bBrake{min-width:100px!important;height:92px!important;background:#8b1d1dcc!important}
 @media (max-width:600px){nav b{display:none}.bar{grid-template-columns:90px 1fr 56px}}
+#phone{position:absolute;display:none;pointer-events:none;justify-content:center;align-items:flex-end}
+#phone>div{background:#f4f6fa;color:#111;border:8px solid #050505;border-radius:28px;padding:12px;overflow:hidden;display:flex;flex-direction:column}
+#phone ul{list-style:none;margin:8px 0 0;padding:0;flex:1;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;min-height:0}
+#phone li{background:#fff;border-radius:12px;padding:5px 10px;margin-top:6px;font-size:.85rem;box-shadow:0 1px 3px #0002}
+#phone.l1,#phone.l2,#phone.l3{display:flex}
+#phone.l1{right:3%;bottom:4%;width:min(32%,220px);height:45%}
+#phone.l2{left:10%;right:10%;bottom:0;height:72%}
+#phone.l3{inset:0;background:#000e;align-items:center}
+#phone.l1>div,#phone.l2>div{width:min(100%,340px);height:100%}
+#phone.l3>div{width:min(92%,400px);height:88%}
+#alert{z-index:3}#touch{z-index:2}#panel{z-index:4}#hud{z-index:2}
+#stage.locked #touch button{opacity:.3}

@@ -20,9 +20,9 @@
 - `js/game/controls.js` 키보드·터치
 - `js/game/sim.js` 주행 진행
 - `js/cases/` 사례 내용·책임 판단
-- `js/report.js`, `js/storage.js` 분석·CSV
+- `js/report.js`, `js/storage.js` 분석·기록 저장
 - `vendor/` Three.js (MIT 라이선스)
 
 ## 발표 전 확인
 - 사례 B 항소 결과 (`js/cases/data.js`)
-- 오류 조건 수치는 가정값이라고 밝히기
+- 오류 조건·휴대폰 내려놓는 시간은 가정값이라고 밝히기

@@ -3,13 +3,13 @@ export const PARTIES = { maker: '제조사·개발사', driver: '운전자', out
 
 export const CASES = [
   {
-    id: 'tesla2016', title: '사례 A. 2016년 미국 플로리다 — 트럭 충돌',
-    situation: ['테슬라 Model S 운전자가 오토파일럿(주행 보조 2단계)을 켜고 고속화도로를 주행', '맞은편에서 온 대형 트럭이 좌회전하며 진행 차로를 가로지름', '승용차가 트레일러 아래로 충돌해 운전자 사망'],
-    evidence: ['충돌 전 오토파일럿 사용 37분 중 손을 핸들에 둔 시간은 약 25초', '주행 중 시각 경고 7회, 경고음 6회', '제한속도 65mph 구간에서 74mph로 주행, 감속 흔적 없음', '당시 시스템은 가로지르는 트럭을 인식하도록 설계되지 않았음', '트럭 운전자에게는 직진 차량에 양보할 의무가 있었음'],
-    investigation: 'NTSB(미국 교통안전위원회) 조사: 추정 원인은 트럭 운전자의 양보 위반과, 자동화에 과도하게 의존한 승용차 운전자의 부주의. 장시간 방심을 허용한 오토파일럿의 설계도 과의존의 기여 요인.',
-    legal: '이 시뮬레이션에서는 책임 비율을 정한 법원 판결을 비교 대상으로 삼지 않습니다. 위 내용은 사고 원인 조사이며 법적 책임 판단이 아닙니다.',
-    official: { main: null, label: '트럭 운전자 + 승용차 운전자 (설계는 기여 요인)' },
-    links: [['NTSB 조사 페이지', 'https://www.ntsb.gov/investigations/Pages/HWY16FH018.aspx']]
+    id: 'tesla2018', title: '사례 A. 2018년 캘리포니아 마운틴뷰 — 분리대 충돌',
+    situation: ['테슬라 Model X 운전자가 오토파일럿(주행 보조 2단계)을 켜고 고속도로 주행', '차량이 도로가 갈라지는 구간의 안전지대로 조향해 들어감', '약 71mph로 충격 흡수 장치에 충돌, 운전자 사망'],
+    evidence: ['오토파일럿이 시스템 한계로 차량을 안전지대 쪽으로 조향', '운전자 개입 상태를 확인하는 방식이 효과적이지 않았음', '운전자는 휴대전화 게임에 주의를 빼앗겨 대응하지 않았을 가능성이 높음', '충격 흡수 장치가 파손된 채 수리되지 않았음'],
+    investigation: 'NTSB 조사: 추정 원인은 시스템 한계로 인한 오토파일럿의 안전지대 조향과, 주의 분산·자동화 과의존으로 인한 운전자의 무대응. 미흡한 운전자 감시 기능과 파손된 충격 흡수 장치도 기여 요인.',
+    legal: '유족이 테슬라를 상대로 소송했고, 2024년 4월 재판 직전 합의했습니다. 합의는 법원이 책임을 인정한 판결이 아닙니다.',
+    official: { main: null, label: '시스템 한계 + 운전자 무대응 (NTSB), 소송은 합의' },
+    links: [['NTSB 조사 페이지', 'https://www.ntsb.gov/investigations/Pages/HWY18FH011.aspx'], ['합의 보도 (Axios)', 'https://www.axios.com/2024/04/08/tesla-autopilot-crash-lawsuit-settlement']]
   },
   {
     id: 'tesla2019', title: '사례 B. 2019년 플로리다 키라고 — 정차 차량 충돌',
@@ -21,12 +21,12 @@ export const CASES = [
     links: [['평결 보도 (NPR)', 'https://npr.org/2025/08/02/nx-s1-5490930/tesla-autopilot-crash-jury-240-million-florida'], ['항소심 사건 기록 26-10858', 'https://dockets.justia.com/docket/circuit-courts/ca11/26-10858']]
   },
   {
-    id: 'uber2018', title: '사례 C. 2018년 애리조나 — 우버 시험 차량 보행자 사고',
-    situation: ['우버의 자율주행 시험 차량이 안전운전자를 태우고 야간 주행', '횡단보도가 아닌 곳에서 자전거를 끌고 길을 건너던 보행자를 충격', '보행자 사망'],
-    evidence: ['시스템은 충돌 5.6초 전에 감지했지만 보행자로 정확히 분류하지 못함', '시스템 설계상 긴급 제동이 작동하지 않고 운전자 개입에 의존', '차량에 원래 있던 볼보 자동 긴급 제동도 비활성화', '안전운전자는 상당 시간 전방에서 시선을 뗌', '회사의 안전 관리·운전자 감독이 미흡'],
-    investigation: 'NTSB 조사: 추정 원인은 휴대전화에 시선을 빼앗긴 안전운전자의 전방 주시 실패. 우버의 부실한 안전 절차와 감독, 보행자의 횡단, 주(州)의 감독 부족도 기여 요인.',
-    legal: '검찰은 2019년 우버에 형사책임이 없다고 판단. 안전운전자는 2023년 위험 초래(endangerment) 혐의에 유죄를 인정해 보호관찰 3년. 형사 절차이므로 민사상 책임 비율과는 다릅니다.',
-    official: { main: 'driver', label: '안전운전자 (회사·보행자 등은 기여 요인)' },
-    links: [['NTSB 조사 페이지', 'https://www.ntsb.gov/investigations/Pages/HWY18MH010.aspx'], ['유죄 인정 보도 (NPR)', 'https://www.npr.org/2023/07/28/1190866476/autonomous-uber-backup-driver-pleads-guilty-death']]
+    id: 'cruise2023', title: '사례 C. 2023년 샌프란시스코 — 무인 로보택시 보행자 끌림',
+    situation: ['사람이 운전하던 다른 차가 보행자를 먼저 치었고, 보행자가 크루즈 무인 택시 앞으로 튕겨 나옴', '크루즈 차량이 보행자를 친 뒤 멈췄다가, 길가로 이동하려고 다시 움직임', '차 아래의 보행자를 약 6m(20피트) 이상 끌고 감'],
+    evidence: ['운전석에 사람이 없는 완전 무인 주행', '시스템이 차 아래에 보행자가 있는 것을 인식하지 못함', '회사가 당국에 낸 보고서에서 끌고 간 사실을 빠뜨림', '첫 충돌은 다른 차의 사람 운전자가 일으킴'],
+    investigation: '연방 검찰 발표: 차량 감지 시스템이 보행자를 인식하지 못한 채 이동했고, 회사 보고서에는 끌림 사실이 누락됐습니다.',
+    legal: '크루즈는 연방 조사를 방해·왜곡하려 한 허위 기록 제출 혐의와 관련해 기소유예 합의를 하고 벌금 50만 달러를 내기로 했습니다. NHTSA도 불완전 보고에 150만 달러 제재금을 부과했습니다. 두 제재는 보고 문제에 대한 것이며 사고 책임 비율을 정한 판결은 아닙니다.',
+    official: { main: null, label: '첫 충돌은 다른 운전자, 끌림은 무인 시스템 문제. 회사는 보고 문제로 제재' },
+    links: [['미 법무부 발표', 'https://www.justice.gov/usao-ndca/pr/cruise-admits-submitting-false-report-influence-federal-investigation-and-agrees-pay'], ['NHTSA 동의 명령', 'https://www.nhtsa.gov/press-releases/consent-order-cruise-crash-reporting']]
   }
 ];

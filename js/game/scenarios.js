@@ -7,8 +7,17 @@ export const SYSTEMS = {
   normal:  { name: '정상 시스템', detect: 0.2, delay: 0.3, autoDecel: 7,   pedal: 1,   why: '위험을 바로 감지해 경고하고 자동 제동했습니다.' },
   sensor:  { name: '센서 오류',   detect: 2.0, delay: 0.3, autoDecel: 7,   pedal: 1,   why: '센서가 위험을 약 2초 늦게 감지해 경고와 제동이 늦었습니다.' },
   ai:      { name: 'AI 판단 오류', detect: null, delay: 0,  autoDecel: 0,   pedal: 1,   why: 'AI가 물체를 위험으로 분류하지 못해 경고도 제동도 없었습니다.' },
+  distract:{ name: '주행 중 돌발 오류', detect: 1.0, delay: 0, autoDecel: 0, pedal: 1, why: '위험이 나타나고 1초 뒤에야 오류 알림이 떴고, 시스템은 제동하지 않았습니다.' },
   control: { name: '차량 제어 오류', detect: 0.2, delay: 0.3, autoDecel: 1.8, pedal: 0.7, why: '경고는 했지만 제동 명령이 약하게 전달됐습니다. 브레이크 페달도 70%만 작동했습니다.' }
 };
+
+// 부주의 단계. recover: 알림 후 휴대폰을 내려놓고 조작하기까지 걸리는 시간(s, 가정값)
+export const LEVELS = [
+  { name: '0단계: 전방 주시', recover: 0 },
+  { name: '1단계: 휴대폰 흘깃', recover: 0.3 },
+  { name: '2단계: 휴대폰 집중', recover: 0.6 },
+  { name: '3단계: 화면에 몰입', recover: 0.9 }
+];
 
 export const HAZARDS = { truck: '끼어들어 멈춘 트럭', person: '갑자기 나온 보행자', cargo: '떨어진 적재물' };
 
@@ -21,5 +30,8 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.r
 
 export function makeTrials() {
   const hz = shuffle(['truck', 'person', 'cargo', 'truck', 'person', 'cargo']);
-  return shuffle([...PLAN]).map(([sys, ttc], i) => ({ sys, ttc, hazard: hz[i], wait: 4 + Math.random() * 6 }));
+  const base = shuffle([...PLAN]).map(([sys, ttc], i) => ({ sys, ttc, hazard: hz[i], wait: 4 + Math.random() * 6 }));
+  // 부주의 단계는 순서대로, 나머지 조건(가용시간 4초)은 동일
+  const hz2 = shuffle(['truck', 'person', 'cargo', 'truck']);
+  return base.concat(LEVELS.map((_, level) => ({ sys: 'distract', ttc: 4, level, hazard: hz2[level], wait: 5 + Math.random() * 5 })));
 }
