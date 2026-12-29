@@ -6,7 +6,7 @@ export const CLEAR = 2.1;      // 이만큼 옆으로 벗어나면 장애물을 
 export const STEER_RATE = 3.2; // m/s
 
 export function newState(trial) {
-  return { t: 0, v: SPEED, x: 0, gap: SPEED * trial.ttc, manual: false, warned: false, reaction: null, firstAction: '없음', done: false, crashed: false, impact: 0 };
+  return { t: 0, v: trial.speed || SPEED, x: 0, gap: (trial.speed || SPEED) * trial.ttc, manual: false, warned: false, reaction: null, firstAction: '없음', done: false, crashed: false, impact: 0 };
 }
 
 // input: {brake, left, right, take} — 위험 등장 이후 상태 s를 dt초 진행
@@ -15,7 +15,7 @@ export function step(s, trial, input, dt) {
   s.t += dt;
   const act = input.brake ? '브레이크' : input.take ? '제어권 전환' : (input.left || input.right) ? '조향' : null;
   if (act && s.reaction === null) { s.reaction = s.t; s.firstAction = act; }
-  if (input.brake || input.take) s.manual = true;   // 브레이크를 밟으면 수동 전환
+  if (input.take) s.manual = true;                  // 제어권 전환 버튼으로만 수동 전환(브레이크는 감속만)
 
   if (sys.detect !== null && s.t >= sys.detect) s.warned = true;
   let decel = 0;

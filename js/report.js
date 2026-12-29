@@ -13,9 +13,9 @@ function driveSection(trials) {
       <div class="scroll"><table><tr><th>조건</th><th>주행 수</th><th>평균 반응 시간</th><th>회피 성공</th><th>조작 없었다면 회피</th></tr>
       ${rows.map(r => `<tr><td>${label(r.k)}</td><td>${r.n}</td><td>${r.rt === null ? '-' : r.rt.toFixed(2) + '초'}</td><td>${r.ok}</td><td>${r.auto}</td></tr>`).join('')}</table></div>`;
   };
-  return group('① 시스템 상태 비교 (가용시간 3초)', ['정상 시스템', '센서 오류', 'AI 판단 오류', '차량 제어 오류'], k => k, (t, k) => t.condition === k && t.ttc === 3)
-    + group('② 가용시간 비교 (AI 판단 오류)', [1.8, 3, 5], k => k + '초', (t, k) => t.condition === 'AI 판단 오류' && t.ttc === k)
-    + group('③ 부주의 단계 비교 (반응 시간은 오류 알림부터)', [0, 1, 2, 3], k => k + '단계', (t, k) => t.level === k);
+  return group('① 시스템 상태 비교 (가용시간 2.5초)', ['정상 시스템', '센서 오류', 'AI 판단 오류', '차량 제어 오류'], k => k, (t, k) => t.condition === k && t.ttc === 2.5)
+    + group('② 가용시간 비교 (AI 판단 오류)', [1.8, 2.5, 5], k => k + '초', (t, k) => t.condition === 'AI 판단 오류' && t.ttc === k)
+    + group('③ 부주의 단계 비교 (속도·가용시간도 함께 변함, 반응 시간은 오류 알림부터)', [0, 1, 2, 3], k => k + '단계', (t, k) => t.level === k);
 }
 
 function caseSection(judgments) {

@@ -62,7 +62,7 @@ export function initGame(go) {
     : '<b>브레이크</b>: Space 또는 ↓ · <b>제어권 전환</b>: Enter 또는 T · <b>조향</b>: ← → (전환 후)';
   panel(`<h2>운전자 대응 체험</h2>
     <p>자율주행 중인 차의 운전석입니다. 예고 없이 위험 상황이 생깁니다.</p>
-    <p>${how}<br><span class="muted">브레이크를 밟으면 자동으로 수동 전환됩니다. 휴대폰은 가로 화면을 권장합니다.</span></p>
+    <p>${how}<br><span class="muted">브레이크는 감속만 합니다. 좌우 조향은 반드시 제어권을 전환한 뒤에 됩니다. 휴대폰은 가로 화면을 권장합니다.</span></p>
     <p class="muted">연습 1회 + 본 주행 10회(시스템 비교 6회, 부주의 단계 4회). 일부 주행에는 시스템 오류가 숨어 있습니다. 효과음이 납니다.</p>`,
     [['연습 주행', () => { try { audio ??= new AudioContext(); audio.resume(); } catch (e) {} run({ sys: 'normal', ttc: 4, hazard: 'cargo', wait: 3 }, true, go); }]]);
 }
@@ -89,7 +89,7 @@ function run(trial, practice, go) {
     if (document.hidden || dt > 1) return interrupted();
     let steer = 0;
     if (!shown) {
-      waited += dt; dist += SPEED * dt;
+      waited += dt; dist += (trial.speed || SPEED) * dt;
       if (!distract && (input.brake || input.take || input.left || input.right)) return early();
       if (waited >= trial.wait) shown = true;
     } else {
@@ -132,10 +132,10 @@ function run(trial, practice, go) {
       const next = index + 1 < trials.length;
       if (!next) setTrials(results);
       panel(`<h2 class="${s.crashed ? 'bad' : 'good'}">${s.crashed ? `충돌 (${s.impact} km/h)` : '회피 성공'}</h2>
-        <p><span class="tag">${SYSTEMS[trial.sys].name}</span><span class="tag">${HAZARDS[trial.hazard]}</span><span class="tag">가용시간 ${trial.ttc}초</span>${distract ? `<span class="tag">${LEVELS[trial.level].name}</span>` : ''}</p>
+        <p><span class="tag">${SYSTEMS[trial.sys].name}</span><span class="tag">${HAZARDS[trial.hazard]}</span><span class="tag">가용시간 ${trial.ttc}초</span>${distract ? `<span class="tag">${LEVELS[trial.level].name}</span><span class="tag">${Math.round(trial.speed * 3.6)} km/h</span>` : ''}</p>
         <p>${SYSTEMS[trial.sys].why}</p>
         <p>${distract ? '알림 후 ' : ''}반응 시간: <b>${s.reaction === null ? '조작 없음' : s.reaction.toFixed(2) + '초 (' + s.firstAction + ')'}</b><br>운전자가 아무것도 안 했다면: <b>${autoCrash ? '충돌' : '회피'}</b></p>`,
-        [next ? ['다음 주행', () => { const t = trials[++index]; t.level === 0 ? panel('<h2>2부: 부주의 단계</h2><p>자율주행을 믿고 점점 휴대폰을 보게 됩니다. <b>오류 알림이 뜨기 전에는 조작할 수 없고</b>, 알림 후 휴대폰을 내려놓아야 조작됩니다.</p>', [['시작', () => run(t, false, go)]]) : run(t, false, go); }] : ['결과 분석 보기', () => go('report')], ...(next ? [] : [['PART 2로 이동', () => go('cases')]])]);
+        [next ? ['다음 주행', () => { const t = trials[++index]; t.level === 0 ? panel('<h2>2부: 부주의 단계</h2><p>자율주행을 믿고 점점 휴대폰을 보게 됩니다. 속도는 79→108 km/h로 빨라지고 대응 시간은 짧아집니다. <b>오류 알림이 뜨기 전에는 조작할 수 없고</b>, 알림 후 휴대폰을 내려놓아야 조작됩니다.</p>', [['시작', () => run(t, false, go)]]) : run(t, false, go); }] : ['결과 분석 보기', () => go('report')], ...(next ? [] : [['PART 2로 이동', () => go('cases')]])]);
     }, 700);
   }
   drawDash(72, false, false); placeObstacle(null); render(0, 0, 0, 0);   // 첫 화면 준비
